@@ -1,9 +1,9 @@
 'use client';
 import clsx from 'clsx';
-import { ArrowDownUp, ArrowLeftRight, Landmark, LayoutDashboard, ListTree, LogOut, Menu, Send, X } from 'lucide-react';
+import { ArrowDownUp, ArrowLeftRight, Landmark, LayoutDashboard, ListTree, LogOut, Menu, Moon, Send, Sun, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/States';
 import { useLogoutMutation } from '@/store/api/authApi';
 import { baseApi } from '@/store/api/baseApi';
@@ -43,6 +43,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const open = useAppSelector((s) => s.ui.sidebarOpen);
   const busy = useIsBusy();
   const [logout] = useLogoutMutation();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' && localStorage.getItem('theme') === 'dark';
+    setDark(saved);
+    document.documentElement.classList.toggle('dark', saved);
+  }, []);
+
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    localStorage.setItem('theme', next ? 'dark' : 'light');
+  }
 
   useEffect(() => { if (initialized && !user) router.replace('/login'); }, [initialized, user, router]);
   useEffect(() => { dispatch(setSidebar(false)); }, [path, dispatch]);
@@ -61,7 +75,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col bg-ink px-4 py-5 text-slate-300">
       <div className="flex items-center justify-between px-2"><Logo />
-        <button className="rounded-md p-1 hover:bg-white/10 lg:hidden" onClick={() => dispatch(setSidebar(false))} aria-label="Close menu"><X className="h-5 w-5" /></button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="rounded-md p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+            title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button className="rounded-md p-1 hover:bg-white/10 lg:hidden" onClick={() => dispatch(setSidebar(false))} aria-label="Close menu"><X className="h-5 w-5" /></button>
+        </div>
       </div>
       <nav className="mt-9 space-y-1" aria-label="Main">
         {items.map(({ href, label, icon: Icon }) => {
